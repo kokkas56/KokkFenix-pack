@@ -1,7 +1,7 @@
 param(
  [Parameter(Mandatory=$true)][string]$Zip,
  [Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$')][string]$Version,
- [string]$Notes='Обновление тренировочной сборки',
+ [string]$Notes='Training pack update',
  [switch]$Publish,
  [switch]$ReviewedLicenses
 )
