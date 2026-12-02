@@ -13,7 +13,17 @@ try {
  $manifest=$archive.GetEntry('manifest.json')
  if(!$manifest -or $manifest.Length -gt 8388608){throw 'Missing or invalid manifest.json'}
  $reader=[IO.StreamReader]::new($manifest.Open())
- try {$entries=@($reader.ReadToEnd()|ConvertFrom-Json)}finally{$reader.Dispose()}
+ # Windows PowerShell 5.1 emits a JSON array as one pipeline object.
+ # Assign first; enumerate the resulting array in a separate expression.
+ try {
+  $json=$reader.ReadToEnd()
+  if(!$json.TrimStart().StartsWith('[')){throw 'Manifest must be a JSON array'}
+  $parsed=ConvertFrom-Json -InputObject $json
+  $entries=@($parsed)
+ }finally{$reader.Dispose()}
+ foreach($record in $entries){
+  if($record -is [System.Array] -or $null -eq $record -or $record.path -isnot [string] -or $record.sha256 -isnot [string]){throw 'Invalid manifest record'}
+ }
  if(!$entries.Count -or $entries.Count -gt 20000){throw 'Invalid manifest size'}
  $seen=@{};$files=@{};$total=0L
  foreach($e in $archive.Entries){
